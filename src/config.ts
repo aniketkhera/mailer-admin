@@ -39,6 +39,10 @@ export type EmailStyle = {
   accent: string      // links, list bullets, the tagline, h3 kickers
   buttonBg: string    // [[Label]](url) buttons
   buttonText: string
+  /** Corner radius of [[Label]](url) buttons, a CSS length: '0' for square corners, '4px' for
+   *  slightly rounded. Leave it out for the original pill (999px). Anything that is not a plain
+   *  number or a px length is ignored. */
+  buttonRadius?: string
   headingFont: string // e.g. "Oswald,'Arial Narrow',Arial,sans-serif"
   bodyFont: string    // e.g. "Barlow,Helvetica,Arial,sans-serif"
   /** Uppercase h1/h2, the brand name and buttons (a condensed-caps look). */

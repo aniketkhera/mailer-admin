@@ -69,13 +69,24 @@ function styledBlocks(s: EmailStyle): BlockStyles & { strong: string } {
 
 /** A "bulletproof" button (table + bgcolor, so Outlook draws it too) for a
  *  line that is exactly [[Label]](https://…). */
-function buttonHtml(label: string, url: string, bg: string, fg: string, font: string, caps: boolean): string {
+/** The pill every button had before EmailStyle.buttonRadius existed; still the default. */
+const PILL_RADIUS = '999px'
+
+/** EmailStyle.buttonRadius as a safe CSS length ('0', '4', '4px', '2.5px'), else the pill. It lands
+ *  inside a style attribute, so nothing but a number with an optional px passes. */
+export function buttonRadiusCss(radius: string | undefined): string {
+  const r = (radius ?? '').trim()
+  if (!/^\d{1,3}(\.\d{1,2})?(px)?$/.test(r)) return PILL_RADIUS
+  return r === '0' || /px$/.test(r) ? r : `${r}px`
+}
+
+function buttonHtml(label: string, url: string, bg: string, fg: string, font: string, caps: boolean, radius: string = PILL_RADIUS): string {
   const safeUrl = escapeHtml(url)
   const capsCss = caps ? 'text-transform:uppercase;letter-spacing:0.1em;' : ''
   return [
     `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 22px 0;"><tr>`,
-    `<td bgcolor="${bg}" style="background:${bg};border-radius:999px;">`,
-    `<a href="${safeUrl}" target="_blank" rel="noopener" style="display:inline-block;padding:14px 26px;font-family:${font};font-size:15px;font-weight:700;${capsCss}color:${fg};text-decoration:none;border-radius:999px;">${escapeHtml(label)}</a>`,
+    `<td bgcolor="${bg}" style="background:${bg};border-radius:${radius};">`,
+    `<a href="${safeUrl}" target="_blank" rel="noopener" style="display:inline-block;padding:14px 26px;font-family:${font};font-size:15px;font-weight:700;${capsCss}color:${fg};text-decoration:none;border-radius:${radius};">${escapeHtml(label)}</a>`,
     `</td></tr></table>`,
   ].join('')
 }
@@ -148,7 +159,7 @@ export function markdownToEmailHtml(
       const bg = style ? style.buttonBg : linkColor
       const fg = style ? style.buttonText : (opts.buttonText || '#FFFFFF')
       const font = style ? style.headingFont : 'Arial,Helvetica,sans-serif'
-      out.push(buttonHtml(m[1], m[2], bg, fg, font, !!style?.uppercaseHeadings))
+      out.push(buttonHtml(m[1], m[2], bg, fg, font, !!style?.uppercaseHeadings, buttonRadiusCss(style?.buttonRadius)))
       i++; continue
     }
 
